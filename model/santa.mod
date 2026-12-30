@@ -6,10 +6,22 @@ param n {I}, integer, >= 1, <= 10;
 param W >= 0;
 param V >= 0;
 
-# TODO P1 | Declare binary x indexed by I. One means packed.
-# TODO P1 | Maximize TotalNiceness.
-# TODO P1 | Add WeightCapacity and VolumeCapacity using W and V.
-# TODO P1 | Add solve; then write solution.csv in the working directory.
-# Overwrite the header id,selected and append one row per ID, including zeros.
-# See data/expected.csv for the exact layout. Never hardcode the answers.
+# Pack child i's gift exactly when x[i] = 1.
+var x {I}, binary;
+
+maximize TotalNiceness:
+    sum {i in I} n[i] * x[i];
+
+s.t. WeightCapacity:
+    sum {i in I} w[i] * x[i] <= W;
+
+s.t. VolumeCapacity:
+    sum {i in I} v[i] * x[i] <= V;
+
+solve;
+
+# Replace the previous run's output and include every child in input order.
+printf "id,selected\n" > "solution.csv";
+printf {i in I} "%s,%d\n", i, x[i] >> "solution.csv";
+
 end;
